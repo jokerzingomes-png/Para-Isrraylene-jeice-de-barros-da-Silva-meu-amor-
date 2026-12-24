@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feliz Natal, meu amor</title>
+<style>
+:root{--vinho:#6e0f22;--pinho:#0b2b21;--ouro:#e6c077;--neve:#fdf8ee;--botao:#a81d32;--ft:Georgia,serif;--fc:Georgia,serif;--tam:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font:var(--tam)/1.65 var(--fc);color:var(--neve);background:radial-gradient(circle at 50% 0,var(--vinho),var(--pinho) 75%) fixed;overflow-x:hidden}
+#fundo{position:fixed;inset:0;background:center/cover;opacity:.3;z-index:-1}
+#ceu{position:fixed;inset:0;pointer-events:none;z-index:5}
+#luzes{display:flex;justify-content:space-around;border-top:1px solid #0008}
+#luzes i{width:9px;height:14px;border-radius:50%;animation:pisca 2s infinite alternate}
+@keyframes pisca{to{opacity:.3;box-shadow:none}}
+main{max-width:520px;margin:auto;padding:36px 22px 90px;text-align:center}
+.entra{animation:fade .9s}.zoom{animation:zoom .8s}.desliza{animation:desliza .7s}
+@keyframes fade{from{opacity:0}}@keyframes zoom{from{opacity:0;transform:scale(.85)}}@keyframes desliza{from{opacity:0;transform:translateX(60px)}}
+h1{font:italic 2.1em/1.2 var(--ft);color:var(--ouro);margin:18px 0;text-wrap:balance}
+p{white-space:pre-line}
+button,.arq{display:inline-block;background:var(--botao);color:#fff;border:1px solid var(--ouro);border-radius:40px;padding:12px 24px;margin:8px 4px;font:inherit;cursor:pointer}
+.leve{background:none;border:0;opacity:.75;font-size:.85em}
+.arv{width:170px;margin:auto;position:relative;filter:drop-shadow(0 0 18px #e6c07744)}
+.arv svg{width:100%}.arv circle{animation:pisca 1.4s infinite alternate}.arv circle:nth-of-type(2n){animation-delay:.7s}
+.emo{font-size:3.4em}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+figure{background:var(--neve);color:#3a2020;padding:7px;border-radius:4px;font-size:.8em}
+figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#zoom{position:fixed;inset:0;background:#000e;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+#zoom img{max-width:100%;max-height:80vh}
+.env{position:relative;width:260px;height:165px;margin:60px auto 20px;background:#e9dcc0;border-radius:6px;cursor:pointer;perspective:600px}
+.env:before{content:"";position:absolute;inset:0;background:#d9c7a3;clip-path:polygon(0 0,50% 60%,100% 0);transform-origin:top;transition:.8s}
+.env:after{content:"❤";position:absolute;top:72px;left:108px;width:44px;height:44px;border-radius:50%;background:var(--vinho);color:var(--ouro);line-height:44px}
+.env.aberto:before{transform:rotateX(180deg)}.env.aberto:after{opacity:0}
+.papel{background:var(--neve);color:#3b1d1d;padding:28px 22px;border-radius:6px;text-align:left;animation:sobe 1.1s}
+.papel h2{font:italic 1.4em var(--ft);color:var(--vinho);margin-bottom:12px}
+@keyframes sobe{from{opacity:0;transform:translateY(90px) scaleY(.3)}}
+.caixa{width:150px;height:120px;margin:70px auto 25px;position:relative;background:var(--botao);cursor:pointer;animation:balanca 2.5s infinite}
+.caixa:before,.tampa:after{content:"";position:absolute;left:63px;width:24px;top:0;bottom:0;background:var(--ouro)}
+.tampa{position:absolute;left:-10px;top:-30px;width:170px;height:34px;background:var(--botao);border-bottom:3px solid #0004;transition:1s}
+.tampa:after{left:73px}
+.caixa.aberto{animation:none}.aberto .tampa{transform:translate(40px,-70px) rotate(35deg)}
+@keyframes balanca{85%{transform:rotate(0)}90%{transform:rotate(4deg)}95%{transform:rotate(-4deg)}}
+.parado *{animation:none!important;transition:none!important}
+#eng{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;background:#0004;border:0;opacity:.45;padding:6px 11px}
+#ed{position:fixed;inset:0;z-index:15;overflow:auto;background:#f6f1e9;color:#222;font:15px/1.4 system-ui,sans-serif;padding:0 14px 60px}
+#ed header{position:sticky;top:0;background:#f6f1e9;padding:6px 0;z-index:1}
+#ed button,#ed .arq{font-size:14px;padding:8px 13px;margin:3px}
+#ed details{background:#fff;border-radius:10px;padding:10px;margin:10px 0}
+#ed summary{font-weight:600}
+#ed label{display:block;margin-top:9px}
+#ed input:not([type=checkbox]):not([type=file]),#ed textarea,#ed select{width:100%;padding:8px;font:16px system-ui;border:1px solid #bbb;border-radius:6px}
+#ed input[type=color]{height:42px;padding:2px}
+#ed img{width:70px;height:70px;object-fit:cover}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="fundo"></div><canvas id="ceu"></canvas><div id="luzes"></div>
+<main id="tela"></main>
+<button id="eng" aria-label="Configurações">⚙</button>
+<div id="ed" hidden></div>
+<div id="zoom" hidden></div>
+<script id="seed" type="application/json">null</script>
+<script>
+const FONTE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const $=s=>document.querySelector(s), id=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const SEED=JSON.parse($('#seed').textContent), CHAVE='natal-amor';
+const P=(tipo,titulo,texto,botao,enfeite='',extra={})=>({id:id(),tipo,titulo,texto,botao,enfeite,fundo:'',...extra});
+function original(){return{stamp:0,senha:'',
+tema:{vinho:'#6e0f22',pinho:'#0b2b21',ouro:'#e6c077',neve:'#fdf8ee',botao:'#a81d32',ft:'Georgia,serif',fc:'Georgia,serif',tam:18,transicao:'entra',neveCai:true,estrelas:true,luzes:true,animar:true,foto:''},
+fotos:[],musicas:[],
+paginas:[
+P('msg','Feliz Natal, meu amor! ❤️🎄','Preparei uma pequena surpresa para você. Quero que aproveite cada pedacinho dela, porque foi tudo feito com muito carinho.','Começar nossa surpresa ❤️','arvore'),
+P('msg','Você é rara','Existe algo no seu jeito que nenhuma vitrine iluminada consegue imitar. É a forma como você sorri, como se importa e como transforma um dia comum em um dia que vale a pena lembrar.','Continuar ✨','⭐'),
+P('msg','Que sorte a minha','Entre tantas pessoas e tantos caminhos, a vida me levou até você. Desde então, meu coração tem um endereço, e eu agradeço por cada dia em que posso voltar para ele.','Tem mais ❤️','❤️'),
+P('msg','Nossos pequenos instantes','Gosto das conversas sem pressa, das risadas que ninguém mais entenderia e até do silêncio ao seu lado. Com você, o simples ganha um brilho que eu não sabia que existia.','Próxima 🎄','🕯️'),
+P('galeria','Nós dois','Cada foto guarda um pedaço da nossa história. Toque em uma para ver de perto.','Seguir'),
+P('musica','A nossa trilha','Aperte o play e deixe a música acompanhar o resto da surpresa.','Seguir','🎶'),
+P('msg','Muitos outros Natais','Quero montar árvores tortas com você, dividir a sobremesa, trocar presentes de pijama e ver os anos passarem sem que a vontade de estar juntos diminua.','Quero também ❤️','arvore'),
+P('msg','Você merece ser feliz','Que ninguém faça você duvidar do seu valor. Você merece paz para descansar, coragem para sonhar e um amor que cuide de você também nos dias difíceis.','Continuar','🌟'),
+P('msg','Meu desejo de Natal','Desejo que sua noite seja leve, que sua mesa tenha afeto e que o novo ano entregue as alegrias que você tem esperado. E, se puder pedir algo para mim: que eu continue perto para comemorar cada uma.','Abrir minha carta 💌','🎁'),
+P('carta','Para o amor da minha vida','Meu amor,\n\nNesta noite cheia de luzes, a que mais me encanta é a que você acendeu em mim. Nem sempre encontro as palavras certas, então resolvi escrever com calma.\n\nObrigado pela paciência, pelo carinho e por permanecer. Quero ser abrigo quando você estiver cansada e festa quando tiver boas notícias. Quero aprender você de novo a cada ano.\n\nSe o Natal é tempo de agradecer, meu primeiro agradecimento tem o seu nome.\n\nFeliz Natal.','Tem um presente para você 🎁','',{assinatura:'Com todo o meu amor, quem é seu ❤️'}),
+P('presente','Toque no seu presente','Este não cabe em embalagem nenhuma.','Ver de novo ❤️','',{surpresa:'O presente é o meu coração, inteiro e sem prazo de troca. Eu amo você hoje, amanhã e em todos os Natais que a vida nos der. ❤️'})
+]}}
+let E=original(), hist=[], db, mem={}, atual=0, tocando=0;
+const audio=new Audio(); audio.volume=.7;
+function idb(){return new Promise(r=>{try{const q=indexedDB.open(CHAVE,1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})}
+const midia=k=>new Promise(r=>{const reserva=()=>r(mem[k]||(SEED&&SEED.midia[k])||'');if(!db)return reserva();const q=db.transaction('m').objectStore('m').get(k);q.onsuccess=()=>q.result?r(q.result):reserva();q.onerror=reserva});
+function guarda(v){const k=id();mem[k]=v;if(db){const t=db.transaction('m','readwrite');t.objectStore('m').put(v,k);t.onerror=t.onabort=()=>alert('Sem espaço para salvar o arquivo.')}return k}
+function salva(){E.stamp=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(E))}catch(e){alert('Não foi possível salvar neste navegador.')}}
+function muda(fn){hist.push(JSON.stringify(E));if(hist.length>40)hist.shift();fn();salva();tema()}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function tema(){const t=E.tema,s=document.documentElement.style;
+['vinho','pinho','ouro','neve','botao','ft','fc'].forEach(k=>s.setProperty('--'+k,t[k]));s.setProperty('--tam',t.tam+'px');
+document.body.classList.toggle('parado',!t.animar);
+$('#luzes').hidden=!t.luzes;
+const f=t.foto?await midia(t.foto):'';$('#fundo').style.backgroundImage=f?`url(${f})`:''}
+const visiveis=()=>E.paginas.filter(p=>!(p.tipo=='galeria'&&!E.fotos.length)&&!(p.tipo=='musica'&&!E.musicas.length));
+const ARV='<div class="arv"><svg viewBox="0 0 100 120"><path fill="#6b4226" d="M43 100h14v14H43z"/><path fill="#1f6b45" d="M50 14 76 50H64l22 28H68l24 26H8l24-26H14l22-28H24z"/><path stroke="#e6c077" fill="none" d="M34 46q18 12 34-2M24 74q28 16 54-4M18 98q34 14 66-6"/><g fill="#ffd66b"><circle cx="42" cy="50" r="3"/><circle cx="60" cy="49" r="3" fill="#ff5a66"/><circle cx="35" cy="78" r="3"/><circle cx="62" cy="79" r="3" fill="#fff"/><circle cx="28" cy="100" r="3" fill="#ff5a66"/><circle cx="68" cy="99" r="3"/></g><text x="50" y="17" font-size="20" text-anchor="middle" fill="#ffd66b">★</text></svg>🎁🎁🎁</div>';
+async function mostra(i){const v=visiveis(),el=$('#tela');if(!v.length){el.innerHTML='';return}
+atual=(i+v.length)%v.length;const p=v[atual];
+let h=(p.enfeite=='arvore'?ARV:`<div class="emo">${esc(p.enfeite)}</div>`)+(p.tipo=='carta'?'<h1>Uma carta para você</h1>':`<h1>${esc(p.titulo)}</h1><p>${esc(p.texto)}</p>`);
+if(p.tipo=='galeria'){h+='<div class="grade">';for(const f of E.fotos)h+=`<figure data-z="${f.id}"><img src="${await midia(f.id)}" alt=""><figcaption>${esc(f.nome)}</figcaption></figure>`;h+='</div>'}
+if(p.tipo=='musica')h+=`<h2 id="faixa">${esc((E.musicas[tocando]||E.musicas[0]).nome)}</h2><button id="ant">⏮</button><button id="play">${audio.paused?'▶ Tocar':'⏸ Pausar'}</button><button id="prox">⏭</button><p>🔊 <input type="range" id="vol" max="1" step=".05" value="${audio.volume}"></p>`;
+if(p.tipo=='carta')h+='<div class="env" role="button" tabindex="0" aria-label="Abrir carta"></div><p class="dica">Toque no envelope</p>';
+if(p.tipo=='presente')h+='<div class="caixa" role="button" tabindex="0" aria-label="Abrir presente"><div class="tampa"></div></div><div class="rev"></div>';
+h+=`<button id="avanca">${esc(p.botao||'Continuar')}</button>`+(atual?'<br><button class="leve" id="volta">Voltar</button>':'');
+el.innerHTML=h;el.className='';void el.offsetWidth;el.className=E.tema.transicao;
+document.body.style.background=p.fundo?p.fundo:'';scrollTo(0,0);
+$('#avanca').onclick=()=>{if(!atual&&audio.paused&&E.musicas.length)toca(tocando);mostra(atual+1)};
+if(atual)$('#volta').onclick=()=>mostra(atual-1);
+el.querySelectorAll('[data-z]').forEach(f=>f.onclick=()=>{$('#zoom').innerHTML=f.innerHTML+'<button>Fechar</button>';$('#zoom').hidden=false});
+if(p.tipo=='musica'){$('#play').onclick=()=>audio.paused?toca(tocando):(audio.pause(),mostra(atual));$('#ant').onclick=()=>toca(tocando-1,1);$('#prox').onclick=()=>toca(tocando+1,1);$('#vol').oninput=e=>audio.volume=e.target.value}
+const env=el.querySelector('.env'),cx=el.querySelector('.caixa');
+if(env)env.onclick=()=>{env.classList.add('aberto');setTimeout(()=>{if(!env.isConnected)return;el.querySelector('.dica').remove();env.outerHTML=`<div class="papel"><h2>${esc(p.titulo)}</h2><p>${esc(p.texto)}</p><p><br><i>${esc(p.assinatura)}</i></p></div>`;el.querySelector('h1').remove()},900)};
+if(cx)cx.onclick=()=>{cx.classList.add('aberto');el.querySelector('.rev').innerHTML=`<div class="papel"><p>${esc(p.surpresa)}</p></div>`};
+[env,cx].forEach(x=>x&&(x.onkeydown=e=>e.key=='Enter'&&x.click()))}
+async function toca(n,troca){const m=E.musicas;if(!m.length)return;tocando=(n+m.length)%m.length;const k=m[tocando].id;
+if(troca||audio.dataset.k!=k){audio.src=await midia(k);audio.dataset.k=k}
+try{await audio.play()}catch(e){}const b=$('#play');if(b){b.textContent=audio.paused?'▶ Tocar':'⏸ Pausar';$('#faixa').textContent=m[tocando].nome}}
+audio.onended=()=>toca(tocando+1,1);
+$('#zoom').onclick=()=>$('#zoom').hidden=true;
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)+'';
+$('#eng').onclick=()=>{if(!E.senha){const s=prompt('Crie a senha do editor (mínimo 4 caracteres):');if(!s||s.length<4)return;muda(()=>E.senha=hash(s))}else{const s=prompt('Senha do editor:');if(s===null)return;if(hash(s)!=E.senha)return alert('Senha incorreta.')}$('#ed').hidden=false;editor()};
+const campo=(rot,c,v,tipo='text',op)=>{let h;
+if(tipo=='area')h=`<textarea rows="4" data-c="${c}">${esc(v)}</textarea>`;
+else if(tipo=='lista')h=`<select data-c="${c}">${op.map(([a,b])=>`<option value="${esc(a)}"${a==v?' selected':''}>${b}</option>`).join('')}</select>`;
+else if(tipo=='checkbox')h=`<input type="checkbox" data-c="${c}"${v?' checked':''}>`;
+else h=`<input type="${tipo}" data-c="${c}" value="${esc(v)}">`;
+return`<label>${rot} ${h}</label>`};
+const acoes=(l,i)=>`<button data-a="sobe" data-l="${l}" data-i="${i}">↑</button><button data-a="desce" data-l="${l}" data-i="${i}">↓</button><button data-a="apaga" data-l="${l}" data-i="${i}">Excluir</button>`;
+const arquivo=(rot,tipo,alvo,varios)=>`<label class="arq">${rot}<input type="file" accept="${tipo}" data-f="${alvo}"${varios?' multiple':''} hidden></label>`;
+const TIPOS={msg:'Mensagem',galeria:'Galeria',musica:'Música',carta:'Carta',presente:'Presente'};
+async function editor(){const el=$('#ed'),abertos=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.k),y=el.scrollTop,t=E.tema;
+const sec=(k,n,h)=>`<details data-k="${k}"${abertos.includes(k)?' open':''}><summary>${esc(n)}</summary>${h}</details>`;
+let h='<header><button data-a="salvar">Salvar</button><button data-a="desfaz">Desfazer</button><button data-a="fechar">Ver site</button><button data-a="exporta">Baixar versão para ela</button></header><h3>Páginas</h3>';
+E.paginas.forEach((p,i)=>{const c=`paginas.${i}.`;h+=sec(p.id,`${i+1}. ${TIPOS[p.tipo]}: ${p.titulo}`,campo('Título',c+'titulo',p.titulo)+campo('Texto',c+'texto',p.texto,'area')+(p.tipo=='carta'?campo('Assinatura',c+'assinatura',p.assinatura):'')+(p.tipo=='presente'?campo('Mensagem dentro do presente',c+'surpresa',p.surpresa,'area'):'')+campo('Texto do botão',c+'botao',p.botao)+campo('Enfeite (emoji, "arvore" ou vazio)',c+'enfeite',p.enfeite)+campo('Cor de fundo própria',c+'fundo',p.fundo||t.pinho,'color')+`<button data-a="semfundo" data-i="${i}">Usar fundo padrão</button><br>`+acoes('paginas',i))});
+h+=campo('Nova seção','','msg','lista',Object.entries(TIPOS)).replace('data-c=""','id="novo"')+'<button data-a="novo">Adicionar</button><h3>Fotos</h3>'+arquivo('Adicionar fotos','image/*','fotos',1);
+for(const[i,f]of E.fotos.entries())h+=sec(f.id,`Foto ${i+1} ${f.nome}`,`<img src="${await midia(f.id)}" alt="">`+campo('Legenda',`fotos.${i}.nome`,f.nome)+arquivo('Substituir','image/*','fotos.'+i)+acoes('fotos',i));
+h+='<h3>Músicas</h3>'+arquivo('Adicionar música','audio/*','musicas',1);
+E.musicas.forEach((m,i)=>h+=sec(m.id,m.nome,campo('Nome',`musicas.${i}.nome`,m.nome)+arquivo('Trocar arquivo','audio/*','musicas.'+i)+acoes('musicas',i)));
+const fs=[['Georgia,serif','Clássica'],['cursive','Manuscrita'],['system-ui,sans-serif','Moderna'],['"Times New Roman",serif','Tradicional']];
+h+=sec('tema','Cores, fontes, fundo e efeitos',[['vinho','Fundo superior'],['pinho','Fundo inferior'],['ouro','Títulos e bordas'],['neve','Texto'],['botao','Botões e presente']].map(([k,n])=>campo(n,'tema.'+k,t[k],'color')).join('')+campo('Fonte dos títulos','tema.ft',t.ft,'lista',fs)+campo('Fonte do texto','tema.fc',t.fc,'lista',fs)+campo('Tamanho do texto','tema.tam',t.tam,'number')+campo('Transição','tema.transicao',t.transicao,'lista',[['entra','Suave'],['zoom','Aproximar'],['desliza','Deslizar']])+[['neveCai','Neve'],['estrelas','Estrelas'],['luzes','Luzes'],['animar','Animações']].map(([k,n])=>campo(n,'tema.'+k,t[k],'checkbox')).join('')+arquivo('Foto de fundo','image/*','tema.foto')+'<button data-a="semfoto">Remover foto de fundo</button>');
+h+='<button data-a="senha">Trocar senha</button><button data-a="restaura">Restaurar original</button>';
+el.innerHTML=h;el.scrollTop=y}
+$('#ed').onchange=async e=>{const x=e.target;
+if(x.dataset.c){const k=x.dataset.c.split('.'),u=k.pop();let v=x.type=='checkbox'?x.checked:x.value;if(u=='tam')v=Math.min(28,Math.max(14,+v||18));muda(()=>k.reduce((o,n)=>o[n],E)[u]=v);return}
+if(!x.dataset.f||!x.files.length)return;const[l,i]=x.dataset.f.split('.'),novos=[];
+for(const f of x.files){try{const d=f.type.startsWith('audio')?await ler(f):await reduz(f);novos.push({id:guarda(d),nome:f.type.startsWith('audio')?f.name.replace(/\.\w+$/,''):''})}catch(err){alert('Não consegui abrir '+f.name)}}
+if(!novos.length)return;muda(()=>{if(l=='tema')E.tema.foto=novos[0].id;else if(i!==undefined)E[l][i].id=novos[0].id;else E[l].push(...novos)});editor()};
+const ler=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+const reduz=async f=>{const u=await ler(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)};
+$('#ed').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const{a,l,i}=b.dataset,n=+i;
+if(a=='fechar'){$('#ed').hidden=true;mostra(atual);return}
+if(a=='salvar'){salva();alert('Alterações salvas.');return}
+if(a=='exporta')return exporta();
+if(a=='desfaz'){if(!hist.length)return alert('Nada para desfazer.');E=JSON.parse(hist.pop());salva();tema()}
+else if(a=='sobe'||a=='desce'){const j=n+(a=='sobe'?-1:1);if(j<0||j>=E[l].length)return;muda(()=>[E[l][n],E[l][j]]=[E[l][j],E[l][n]])}
+else if(a=='apaga'){if(!confirm('Excluir este item?'))return;muda(()=>E[l].splice(n,1));if(l=='musicas'){audio.pause();audio.dataset.k='';tocando=0}}
+else if(a=='novo'){const tp=$('#novo').value;muda(()=>E.paginas.push(P(tp,'Mais um carinho','Cada dia com você me dá um motivo novo para sorrir.','Continuar','❤️',tp=='carta'?{assinatura:'Seu amor'}:tp=='presente'?{surpresa:'Vale um abraço bem demorado.'}:{})))}
+else if(a=='semfundo')muda(()=>E.paginas[n].fundo='');
+else if(a=='semfoto')muda(()=>E.tema.foto='');
+else if(a=='senha'){const s=prompt('Nova senha (mínimo 4 caracteres):');if(!s||s.length<4)return;muda(()=>E.senha=hash(s))}
+else if(a=='restaura'){if(!confirm('Restaurar o conteúdo original?'))return;muda(()=>{const s=E.senha;E=original();E.senha=s});audio.pause()}
+else return;editor()};
+async function exporta(){const m={};for(const k of[...E.fotos.map(f=>f.id),...E.musicas.map(f=>f.id),E.tema.foto].filter(Boolean))m[k]=await midia(k);
+salva();const d=new DOMParser().parseFromString(FONTE,'text/html');d.querySelector('#seed').textContent=JSON.stringify({estado:E,midia:m}).replace(/</g,'\\u003c');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+d.documentElement.outerHTML],{type:'text/html'}));a.download='index.html';a.click()}
+const cv=$('#ceu'),g=cv.getContext('2d'),flocos=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+1}));
+function neve(t){const w=cv.width=innerWidth,h=cv.height=innerHeight,c=E.tema;
+flocos.forEach((f,i)=>{if(c.neveCai){if(c.animar)f.y=(f.y+f.r*.0006)%1;g.fillStyle='#fffc';g.beginPath();g.arc(f.x*w+Math.sin(t/900+i)*10,f.y*h,f.r,0,7);g.fill()}
+if(c.estrelas&&i<22){g.fillStyle=`rgba(255,220,130,${c.animar?.5+.5*Math.sin(t/500+i*2):.7})`;g.font='11px serif';g.fillText('✦',(i*137%97)/97*w,(i*61%89)/89*h)}});
+requestAnimationFrame(neve)}
+$('#luzes').innerHTML=Array.from({length:16},(_,i)=>{const c=['#ff4d5a','#ffd66b','#4fd68a','#fff'][i%4];return`<i style="background:${c};box-shadow:0 0 12px ${c};animation-delay:${i%4*.4}s"></i>`}).join('');
+(async()=>{db=await idb();let s;try{s=JSON.parse(localStorage.getItem(CHAVE))}catch(e){}
+if(SEED&&(!s||s.stamp<SEED.estado.stamp))s=SEED.estado;if(s)E=s;
+await tema();mostra(0);requestAnimationFrame(neve)})();
+</script>
+</body>
+</html>
